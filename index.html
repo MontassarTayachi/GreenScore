@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GreenScore — Smart Waste Ecosystem</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green-100: #dcfce7;
+      --green-300: #86efac;
+      --green-400: #4ade80;
+      --green-500: #22c55e;
+      --green-600: #16a34a;
+      --green-700: #15803d;
+      --green-900: #14532d;
+      --bg-dark: #030b05;
+      --bg-card: rgba(15, 30, 20, 0.7);
+      --bg-card-hover: rgba(20, 45, 30, 0.85);
+      --border: rgba(34, 197, 94, 0.18);
+      --border-hover: rgba(34, 197, 94, 0.45);
+      --text-primary: #f0fdf4;
+      --text-secondary: #a3c9b0;
+      --text-muted: #5a7a67;
+      --radius: 16px;
+      --radius-lg: 24px;
+      --shadow: 0 0 40px rgba(34, 197, 94, 0.08);
+      --shadow-hover: 0 0 60px rgba(34, 197, 94, 0.18);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* ─── Animated background ─── */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(34,197,94,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34,197,94,.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .bg-glow {
+      position: fixed;
+      top: -30vh;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 900px;
+      height: 600px;
+      background: radial-gradient(ellipse, rgba(34,197,94,.12) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ─── Scrollbar ─── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-dark); }
+    ::-webkit-scrollbar-thumb { background: var(--green-700); border-radius: 99px; }
+
+    /* ─── Navigation ─── */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0; right: 0;
+      z-index: 100;
+      padding: 18px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(3, 11, 5, 0.75);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      transition: all .3s;
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 1.3rem;
+      color: var(--text-primary);
+      text-decoration: none;
+    }
+
+    .nav-logo-icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--green-500), var(--green-700));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: .9rem;
+      font-weight: 500;
+      transition: color .25s;
+      letter-spacing: .01em;
+    }
+
+    .nav-links a:hover { color: var(--green-400); }
+
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: linear-gradient(135deg, var(--green-500), var(--green-700));
+      color: #fff;
+      text-decoration: none;
+      font-size: .88rem;
+      font-weight: 600;
+      padding: 9px 20px;
+      border-radius: 99px;
+      transition: all .25s;
+      box-shadow: 0 0 20px rgba(34,197,94,.25);
+    }
+
+    .nav-cta:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 30px rgba(34,197,94,.4);
+    }
+
+    /* ─── Sections ─── */
+    section { position: relative; z-index: 1; }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+
+    /* ─── Hero ─── */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 120px 0 80px;
+      overflow: hidden;
+    }
+
+    .hero-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(34,197,94,.1);
+      border: 1px solid rgba(34,197,94,.25);
+      color: var(--green-400);
+      font-size: .78rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 99px;
+      margin-bottom: 24px;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    .hero-badge span { width: 6px; height: 6px; background: var(--green-400); border-radius: 50%; animation: pulse 2s infinite; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: .3; }
+    }
+
+    .hero-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(2.6rem, 5vw, 4.2rem);
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 24px;
+      letter-spacing: -.02em;
+    }
+
+    .hero-title .highlight {
+      background: linear-gradient(135deg, var(--green-400), var(--green-600));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-desc {
+      font-size: 1.05rem;
+      color: var(--text-secondary);
+      margin-bottom: 40px;
+      max-width: 520px;
+      line-height: 1.75;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: linear-gradient(135deg, var(--green-500), var(--green-700));
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: .95rem;
+      padding: 13px 28px;
+      border-radius: 12px;
+      transition: all .25s;
+      box-shadow: 0 0 30px rgba(34,197,94,.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 50px rgba(34,197,94,.45);
+    }
+
+    .btn-secondary {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: transparent;
+      color: var(--text-primary);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: .95rem;
+      padding: 13px 28px;
+      border-radius: 12px;
+      border: 1px solid var(--border-hover);
+      transition: all .25s;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(34,197,94,.07);
+      border-color: var(--green-400);
+      color: var(--green-400);
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 32px;
+      margin-top: 48px;
+      padding-top: 32px;
+      border-top: 1px solid var(--border);
+    }
+
+    .stat { text-align: center; }
+    .stat-value {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 2rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--green-400), var(--green-600));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .stat-label { font-size: .78rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: .06em; }
+
+    .hero-image-wrap {
+      position: relative;
+    }
+
+    .hero-image-wrap::before {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      background: linear-gradient(135deg, var(--green-500), var(--green-700), transparent);
+      border-radius: calc(var(--radius-lg) + 2px);
+      opacity: .5;
+      z-index: 0;
+    }
+
+    .hero-image-wrap img {
+      width: 100%;
+      height: 440px;
+      object-fit: cover;
+      border-radius: var(--radius-lg);
+      display: block;
+      position: relative;
+      z-index: 1;
+      border: 1px solid var(--border);
+    }
+
+    .hero-image-badge {
+      position: absolute;
+      bottom: 20px;
+      left: 20px;
+      z-index: 2;
+      background: rgba(3,11,5,.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-hover);
+      border-radius: 12px;
+      padding: 10px 16px;
+      display: flex; align-items: center; gap: 8px;
+      font-size: .82rem;
+      font-weight: 500;
+      color: var(--green-400);
+    }
+
+    /* ─── Section headings ─── */
+    .section-tag {
+      display: inline-flex; align-items: center; gap: 8px;
+      color: var(--green-500);
+      font-size: .78rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.9rem, 3.5vw, 2.8rem);
+      font-weight: 800;
+      letter-spacing: -.02em;
+      line-height: 1.15;
+      margin-bottom: 18px;
+    }
+
+    .section-subtitle {
+      color: var(--text-secondary);
+      font-size: 1.05rem;
+      max-width: 600px;
+      line-height: 1.7;
+    }
+
+    .text-center { text-align: center; }
+    .text-center .section-subtitle { margin: 0 auto; }
+
+    /* ─── Overview / About ─── */
+    #overview {
+      padding: 110px 0;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+      margin-top: 60px;
+    }
+
+    .overview-img {
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .overview-img img {
+      width: 100%;
+      display: block;
+      transition: transform .5s;
+    }
+
+    .overview-img:hover img { transform: scale(1.03); }
+
+    .overview-features {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .feature-item {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      transition: all .3s;
+    }
+
+    .feature-item:hover {
+      border-color: var(--border-hover);
+      background: var(--bg-card-hover);
+      transform: translateX(4px);
+    }
+
+    .feature-icon {
+      width: 42px; height: 42px;
+      background: linear-gradient(135deg, rgba(34,197,94,.2), rgba(34,197,94,.05));
+      border: 1px solid rgba(34,197,94,.2);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .feature-text h4 { font-size: .95rem; font-weight: 600; margin-bottom: 4px; }
+    .feature-text p { font-size: .85rem; color: var(--text-secondary); line-height: 1.5; }
+
+    /* ─── Architecture ─── */
+    #architecture {
+      padding: 110px 0;
+      background: linear-gradient(180deg, transparent, rgba(14,30,20,.5) 50%, transparent);
+    }
+
+    .arch-visual {
+      margin-top: 60px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      background: var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .arch-center {
+      grid-column: 2;
+      grid-row: 1 / 3;
+      background: linear-gradient(135deg, rgba(20,50,30,.9), rgba(14,35,22,.9));
+      padding: 40px 30px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .arch-center-icon {
+      width: 80px; height: 80px;
+      background: linear-gradient(135deg, var(--green-500), var(--green-700));
+      border-radius: 20px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.2rem;
+      box-shadow: 0 0 40px rgba(34,197,94,.35);
+    }
+
+    .arch-center h3 { font-family: 'Space Grotesk', sans-serif; font-size: 1.3rem; font-weight: 700; }
+    .arch-center p { font-size: .85rem; color: var(--text-secondary); }
+
+    .arch-node {
+      background: rgba(14,28,20,.8);
+      padding: 28px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: background .3s;
+    }
+
+    .arch-node:hover { background: rgba(20,40,28,.95); }
+
+    .arch-node-icon { font-size: 1.8rem; }
+    .arch-node h4 { font-size: .95rem; font-weight: 600; }
+    .arch-node p { font-size: .82rem; color: var(--text-secondary); line-height: 1.5; }
+
+    .arch-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .arch-tag {
+      background: rgba(34,197,94,.1);
+      border: 1px solid rgba(34,197,94,.2);
+      color: var(--green-400);
+      font-size: .72rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 99px;
+    }
+
+    /* ─── Components / Repos ─── */
+    #components {
+      padding: 110px 0;
+    }
+
+    .repos-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+      margin-top: 60px;
+    }
+
+    .repo-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      transition: all .3s;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .repo-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--green-500), var(--green-700));
+      transform: scaleX(0);
+      transition: transform .4s;
+    }
+
+    .repo-card:hover::before { transform: scaleX(1); }
+
+    .repo-card:hover {
+      border-color: var(--border-hover);
+      background: var(--bg-card-hover);
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .repo-card-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .repo-icon {
+      width: 54px; height: 54px;
+      background: linear-gradient(135deg, rgba(34,197,94,.2), rgba(34,197,94,.05));
+      border: 1px solid rgba(34,197,94,.25);
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem;
+      flex-shrink: 0;
+    }
+
+    .repo-card-meta h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .repo-card-meta .repo-type {
+      font-size: .78rem;
+      color: var(--green-400);
+      font-weight: 600;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+    }
+
+    .repo-desc {
+      font-size: .88rem;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    .repo-features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .repo-features li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: .85rem;
+      color: var(--text-secondary);
+    }
+
+    .repo-features li::before {
+      content: '→';
+      color: var(--green-500);
+      flex-shrink: 0;
+    }
+
+    .repo-stack {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .stack-badge {
+      background: rgba(15,30,20,.8);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: .75rem;
+      font-weight: 500;
+      padding: 4px 11px;
+      border-radius: 99px;
+    }
+
+    .repo-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--green-400);
+      font-size: .85rem;
+      font-weight: 600;
+      text-decoration: none;
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      transition: gap .2s;
+    }
+
+    .repo-link:hover { gap: 10px; }
+
+    /* ─── Gallery ─── */
+    #gallery {
+      padding: 110px 0;
+      background: linear-gradient(180deg, transparent, rgba(14,30,20,.4) 50%, transparent);
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: auto auto;
+      gap: 16px;
+      margin-top: 60px;
+    }
+
+    .gallery-item {
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      position: relative;
+      cursor: pointer;
+      transition: all .3s;
+    }
+
+    .gallery-item:first-child {
+      grid-column: 1 / 3;
+      grid-row: 1;
+    }
+
+    .gallery-item:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform .5s;
+      min-height: 240px;
+    }
+
+    .gallery-item:first-child img { min-height: 360px; }
+
+    .gallery-item:hover img { transform: scale(1.04); }
+
+    .gallery-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(3,11,5,.85), transparent 50%);
+      opacity: 0;
+      transition: opacity .3s;
+      display: flex;
+      align-items: flex-end;
+      padding: 20px;
+    }
+
+    .gallery-item:hover .gallery-overlay { opacity: 1; }
+
+    .gallery-overlay-text {
+      font-size: .88rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    /* ─── Tech Stack ─── */
+    #stack {
+      padding: 110px 0;
+    }
+
+    .stack-categories {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-top: 60px;
+    }
+
+    .stack-category {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      transition: all .3s;
+    }
+
+    .stack-category:hover {
+      border-color: var(--border-hover);
+      box-shadow: var(--shadow);
+    }
+
+    .stack-cat-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stack-cat-icon {
+      width: 40px; height: 40px;
+      background: linear-gradient(135deg, rgba(34,197,94,.2), rgba(34,197,94,.05));
+      border: 1px solid rgba(34,197,94,.2);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+    }
+
+    .stack-cat-header h3 { font-size: 1rem; font-weight: 700; }
+
+    .tech-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tech-pill {
+      background: rgba(15,30,20,.9);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: .82rem;
+      font-weight: 500;
+      padding: 6px 14px;
+      border-radius: 99px;
+      transition: all .2s;
+    }
+
+    .tech-pill:hover {
+      border-color: var(--green-500);
+      color: var(--green-400);
+      background: rgba(34,197,94,.08);
+    }
+
+    /* ─── GitHub / CTA ─── */
+    #github {
+      padding: 100px 0 140px;
+    }
+
+    .github-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-top: 60px;
+    }
+
+    .github-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 20px;
+      text-align: center;
+      text-decoration: none;
+      color: inherit;
+      transition: all .3s;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .github-card:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-hover);
+      background: var(--bg-card-hover);
+    }
+
+    .github-card-icon { font-size: 2rem; }
+    .github-card h4 { font-size: .95rem; font-weight: 600; }
+    .github-card p { font-size: .8rem; color: var(--text-muted); line-height: 1.4; }
+
+    .github-card-arrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--green-400);
+      font-size: .82rem;
+      font-weight: 600;
+      margin-top: auto;
+    }
+
+    /* ─── Footer ─── */
+    footer {
+      position: relative;
+      z-index: 1;
+      border-top: 1px solid var(--border);
+      padding: 40px 0;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .footer-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 28px;
+      list-style: none;
+    }
+
+    .footer-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: .85rem;
+      transition: color .2s;
+    }
+
+    .footer-links a:hover { color: var(--green-400); }
+
+    .footer-copy {
+      font-size: .82rem;
+      color: var(--text-muted);
+    }
+
+    /* ─── Fade-in animation ─── */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity .7s cubic-bezier(.4,0,.2,1), transform .7s cubic-bezier(.4,0,.2,1);
+    }
+
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .fade-up.delay-1 { transition-delay: .1s; }
+    .fade-up.delay-2 { transition-delay: .2s; }
+    .fade-up.delay-3 { transition-delay: .3s; }
+    .fade-up.delay-4 { transition-delay: .4s; }
+
+    /* ─── Lightbox ─── */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(3,11,5,.93);
+      backdrop-filter: blur(20px);
+      z-index: 999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .lightbox.open { display: flex; }
+
+    .lightbox img {
+      max-width: min(92vw, 1100px);
+      max-height: 88vh;
+      object-fit: contain;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: 0 0 80px rgba(34,197,94,.2);
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: 24px; right: 24px;
+      background: rgba(15,30,20,.8);
+      border: 1px solid var(--border-hover);
+      color: var(--text-primary);
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all .2s;
+    }
+
+    .lightbox-close:hover {
+      background: rgba(34,197,94,.15);
+      border-color: var(--green-400);
+    }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 1024px) {
+      .hero-inner { grid-template-columns: 1fr; }
+      .hero-image-wrap { display: none; }
+      .overview-grid { grid-template-columns: 1fr; }
+      .arch-visual { grid-template-columns: 1fr 1fr; }
+      .arch-center { grid-column: 1; grid-row: auto; }
+      .stack-categories { grid-template-columns: repeat(2, 1fr); }
+      .github-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 768px) {
+      nav { padding: 14px 20px; }
+      .nav-links { display: none; }
+      .container { padding: 0 20px; }
+      .repos-grid { grid-template-columns: 1fr; }
+      .gallery-grid { grid-template-columns: 1fr; }
+      .gallery-item:first-child { grid-column: 1; }
+      .stack-categories { grid-template-columns: 1fr; }
+      .github-grid { grid-template-columns: 1fr 1fr; }
+      .footer-inner { flex-direction: column; gap: 20px; text-align: center; }
+      .footer-links { flex-wrap: wrap; justify-content: center; }
+      .hero-stats { gap: 20px; }
+    }
+
+    @media (max-width: 480px) {
+      .github-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-grid"></div>
+  <div class="bg-glow"></div>
+
+  <!-- ─── Navigation ─── -->
+  <nav>
+    <a href="#hero" class="nav-logo">
+      <div class="nav-logo-icon">♻️</div>
+      GreenScore
+    </a>
+    <ul class="nav-links">
+      <li><a href="#overview">Vue d'ensemble</a></li>
+      <li><a href="#architecture">Architecture</a></li>
+      <li><a href="#components">Composants</a></li>
+      <li><a href="#gallery">Galerie</a></li>
+      <li><a href="#stack">Stack</a></li>
+    </ul>
+    <a href="https://github.com/MontassarTayachi" target="_blank" rel="noopener noreferrer" class="nav-cta">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+      GitHub
+    </a>
+  </nav>
+
+  <!-- ─── Hero ─── -->
+  <section id="hero">
+    <div class="container">
+      <div class="hero-inner">
+        <div>
+          <div class="hero-badge fade-up"><span></span> Écosystème Technologique</div>
+          <h1 class="hero-title fade-up delay-1">
+            Recyclez.<br />
+            Gagnez des<br />
+            <span class="highlight">GreenPoints.</span>
+          </h1>
+          <p class="hero-desc fade-up delay-2">
+            GreenScore est un écosystème intelligent de gestion et de valorisation des déchets. Des poubelles connectées avec vision par ordinateur identifient automatiquement les déchets et récompensent les comportements écologiques.
+          </p>
+          <div class="hero-actions fade-up delay-3">
+            <a href="#components" class="btn-primary">
+              Explorer les composants
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </a>
+            <a href="#gallery" class="btn-secondary">
+              Voir les captures
+            </a>
+          </div>
+          <div class="hero-stats fade-up delay-4">
+            <div class="stat">
+              <div class="stat-value">4</div>
+              <div class="stat-label">Dépôts</div>
+            </div>
+            <div class="stat">
+              <div class="stat-value">IoT</div>
+              <div class="stat-label">ESP32 + MQTT</div>
+            </div>
+            <div class="stat">
+              <div class="stat-value">AI</div>
+              <div class="stat-label">Vision Système</div>
+            </div>
+            <div class="stat">
+              <div class="stat-value">♻️</div>
+              <div class="stat-label">Smart Waste</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-image-wrap fade-up delay-2">
+          <img src="photo/Smart Waste System – Vision globale (hero image).jpg" alt="GreenScore Smart Waste System" />
+          <div class="hero-image-badge">
+            <span style="color:var(--green-400)">●</span>
+            Système actif — Tri intelligent en temps réel
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── Overview ─── -->
+  <section id="overview">
+    <div class="container">
+      <div class="text-center">
+        <div class="section-tag fade-up">♻️ Le Projet</div>
+        <h2 class="section-title fade-up delay-1">Une approche intégrée du<br />recyclage intelligent</h2>
+        <p class="section-subtitle fade-up delay-2">GreenScore combine IoT, intelligence artificielle et gamification pour transformer la gestion des déchets en une expérience positive et récompensante.</p>
+      </div>
+
+      <div class="overview-grid">
+        <div class="overview-img fade-up">
+          <img src="photo/montage du system.jpg" alt="Architecture matérielle — Jetson Nano, ESP32, capteurs" />
+        </div>
+        <div class="overview-features fade-up delay-1">
+          <div class="feature-item">
+            <div class="feature-icon">🧠</div>
+            <div class="feature-text">
+              <h4>Vision par ordinateur</h4>
+              <p>Classification automatique des déchets via NVIDIA Jetson Nano et modèles IA embarqués.</p>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon">📡</div>
+            <div class="feature-text">
+              <h4>Capteurs IoT connectés</h4>
+              <p>ESP32 + capteurs ultrason HC-SR04 + servomoteurs SG90 communiquant via MQTT / HiveMQ.</p>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon">🏆</div>
+            <div class="feature-text">
+              <h4>Système de récompenses</h4>
+              <p>Accumulation de GreenPoints convertibles en produits écologiques sur la marketplace intégrée.</p>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon">🔐</div>
+            <div class="feature-text">
+              <h4>Authentification QR Code</h4>
+              <p>Identification sécurisée par JWT encodé en QR code scanné directement sur la poubelle connectée.</p>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon">📊</div>
+            <div class="feature-text">
+              <h4>Supervision temps réel</h4>
+              <p>Dashboard d'administration pour surveiller l'état des poubelles, gérer produits et commandes.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── Architecture ─── -->
+  <section id="architecture">
+    <div class="container">
+      <div class="text-center">
+        <div class="section-tag fade-up">🏗️ Architecture</div>
+        <h2 class="section-title fade-up delay-1">Écosystème multi-couches</h2>
+        <p class="section-subtitle fade-up delay-2">Quatre composants complémentaires travaillant en synergie autour d'un backend RESTful centralisé.</p>
+      </div>
+
+      <div class="arch-visual fade-up delay-1">
+        <!-- Row 1 -->
+        <div class="arch-node">
+          <div class="arch-node-icon">📱</div>
+          <h4>Application Mobile</h4>
+          <p>Interface utilisateur Flutter pour scanner, scorer et shopper</p>
+          <div class="arch-tags">
+            <span class="arch-tag">Flutter</span>
+            <span class="arch-tag">Dart</span>
+            <span class="arch-tag">JWT QR</span>
+          </div>
+        </div>
+
+        <div class="arch-center">
+          <div class="arch-center-icon">⚙️</div>
+          <h3>API Server</h3>
+          <p>Express.js + MongoDB</p>
+          <div class="arch-tags" style="justify-content:center">
+            <span class="arch-tag">REST</span>
+            <span class="arch-tag">JWT</span>
+            <span class="arch-tag">MQTT</span>
+          </div>
+        </div>
+
+        <div class="arch-node">
+          <div class="arch-node-icon">🖥️</div>
+          <h4>Admin Platform</h4>
+          <p>Dashboard React pour gestion produits, commandes, poubelles</p>
+          <div class="arch-tags">
+            <span class="arch-tag">React 18</span>
+            <span class="arch-tag">Vite</span>
+          </div>
+        </div>
+
+        <!-- Row 2 -->
+        <div class="arch-node">
+          <div class="arch-node-icon">�</div>
+          <h4>GreenScore-Desk</h4>
+          <p>Application Python tournant sur Jetson Nano — vision, QR code & MQTT</p>
+          <div class="arch-tags">
+            <span class="arch-tag">Jetson Nano</span>
+            <span class="arch-tag">Python</span>
+            <span class="arch-tag">OpenCV</span>
+          </div>
+        </div>
+
+        <div class="arch-node" style="grid-column: 3;">
+          <div class="arch-node-icon">⚡</div>
+          <h4>Hardware IoT</h4>
+          <p>ESP32 piloté via MQTT depuis la Jetson Nano — capteurs & servomoteurs</p>
+          <div class="arch-tags">
+            <span class="arch-tag">ESP32</span>
+            <span class="arch-tag">C++</span>
+            <span class="arch-tag">HiveMQ</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── Components ─── -->
+  <section id="components">
+    <div class="container">
+      <div class="text-center">
+        <div class="section-tag fade-up">📦 Composants</div>
+        <h2 class="section-title fade-up delay-1">Quatre dépôts, un seul but</h2>
+        <p class="section-subtitle fade-up delay-2">Chaque module est développé indépendamment et s'intègre de façon fluide dans l'écosystème GreenScore.</p>
+      </div>
+
+      <div class="repos-grid">
+
+        <!-- App Mobile -->
+        <a href="https://github.com/MontassarTayachi/greenscore_app" target="_blank" rel="noopener noreferrer" class="repo-card fade-up">
+          <div class="repo-card-header">
+            <div class="repo-icon">📱</div>
+            <div class="repo-card-meta">
+              <h3>greenscore_app</h3>
+              <div class="repo-type">Application Mobile</div>
+            </div>
+          </div>
+          <p class="repo-desc">Application Flutter de recyclage intelligent. Permet aux utilisateurs de consulter leur score écologique, accéder à la marketplace et s'authentifier via QR code JWT.</p>
+          <ul class="repo-features">
+            <li>Authentification & génération de QR code JWT</li>
+            <li>Marketplace de produits écologiques avec pagination</li>
+            <li>Panier, commandes et suivi de livraison</li>
+            <li>Profil utilisateur avec statistiques de recyclage</li>
+          </ul>
+          <div class="repo-stack">
+            <span class="stack-badge">Flutter 3.8</span>
+            <span class="stack-badge">Dart</span>
+            <span class="stack-badge">HTTP</span>
+            <span class="stack-badge">SharedPreferences</span>
+            <span class="stack-badge">flutter_dotenv</span>
+          </div>
+          <span class="repo-link">Voir sur GitHub <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+        </a>
+
+        <!-- Admin Platform -->
+        <a href="https://github.com/MontassarTayachi/GreenScore-Admin-Platform" target="_blank" rel="noopener noreferrer" class="repo-card fade-up delay-1">
+          <div class="repo-card-header">
+            <div class="repo-icon">🖥️</div>
+            <div class="repo-card-meta">
+              <h3>GreenScore-Admin-Platform</h3>
+              <div class="repo-type">Interface d'Administration</div>
+            </div>
+          </div>
+          <p class="repo-desc">Dashboard web React pour les administrateurs. Gestion complète des produits, commandes, utilisateurs et supervision du système de recyclage.</p>
+          <ul class="repo-features">
+            <li>Gestion des produits (CRUD + images)</li>
+            <li>Suivi et gestion des commandes clients</li>
+            <li>Supervision des poubelles intelligentes</li>
+            <li>Tableaux de bord et statistiques</li>
+          </ul>
+          <div class="repo-stack">
+            <span class="stack-badge">React 18</span>
+            <span class="stack-badge">Vite</span>
+            <span class="stack-badge">ESLint</span>
+            <span class="stack-badge">Oxc/SWC</span>
+          </div>
+          <span class="repo-link">Voir sur GitHub <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+        </a>
+
+        <!-- Server -->
+        <a href="https://github.com/MontassarTayachi/greenscore_server" target="_blank" rel="noopener noreferrer" class="repo-card fade-up delay-2">
+          <div class="repo-card-header">
+            <div class="repo-icon">⚙️</div>
+            <div class="repo-card-meta">
+              <h3>greenscore_server</h3>
+              <div class="repo-type">API Backend</div>
+            </div>
+          </div>
+          <p class="repo-desc">API RESTful Node.js / Express alimentant l'ensemble de l'écosystème. Authentification JWT, gestion des points, produits, commandes et intégration MQTT.</p>
+          <ul class="repo-features">
+            <li>Authentification JWT sécurisée (register/login)</li>
+            <li>Gestion des utilisateurs et des points GreenScore</li>
+            <li>API Produits avec upload d'images (multer)</li>
+            <li>Gestion des commandes (Pending / Accepted / Rejected)</li>
+          </ul>
+          <div class="repo-stack">
+            <span class="stack-badge">Node.js</span>
+            <span class="stack-badge">Express</span>
+            <span class="stack-badge">MongoDB</span>
+            <span class="stack-badge">JWT</span>
+            <span class="stack-badge">Multer</span>
+          </div>
+          <span class="repo-link">Voir sur GitHub <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+        </a>
+
+        <!-- Desk (Jetson Nano) -->
+        <a href="https://github.com/MontassarTayachi/GreenScore-Desk" target="_blank" rel="noopener noreferrer" class="repo-card fade-up delay-3">
+          <div class="repo-card-header">
+            <div class="repo-icon">🧠</div>
+            <div class="repo-card-meta">
+              <h3>GreenScore-Desk</h3>
+              <div class="repo-type">Vision IA — NVIDIA Jetson Nano</div>
+            </div>
+          </div>
+          <p class="repo-desc">Application Python embarquée sur la carte <strong>NVIDIA Jetson Nano</strong>. Cerveau du système : classification des déchets par vision par ordinateur, lecture du QR code JWT de l'utilisateur, et pilotage de l'ESP32 via MQTT.</p>
+          <ul class="repo-features">
+            <li>Classification automatique des déchets (Computer Vision)</li>
+            <li>Lecture du QR code JWT pour authentifier l'utilisateur</li>
+            <li>Publication des commandes MQTT vers l'ESP32 (ouverture/fermeture)</li>
+            <li>Envoi des points et données au serveur via l'API REST</li>
+          </ul>
+          <div class="repo-stack">
+            <span class="stack-badge">NVIDIA Jetson Nano</span>
+            <span class="stack-badge">Python</span>
+            <span class="stack-badge">OpenCV</span>
+            <span class="stack-badge">MQTT</span>
+            <span class="stack-badge">HiveMQ</span>
+          </div>
+          <span class="repo-link">Voir sur GitHub <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+        </a>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── Gallery ─── -->
+  <section id="gallery">
+    <div class="container">
+      <div class="text-center">
+        <div class="section-tag fade-up">🖼️ Galerie</div>
+        <h2 class="section-title fade-up delay-1">L'écosystème en images</h2>
+        <p class="section-subtitle fade-up delay-2">Captures d'écran et visuels des composants GreenScore en fonctionnement.</p>
+      </div>
+
+      <div class="gallery-grid">
+        <div class="gallery-item fade-up" onclick="openLightbox('photo/Smart Waste System – Vision globale (hero image).jpg', 'Smart Waste System — Vision globale')">
+          <img src="photo/Smart Waste System – Vision globale (hero image).jpg" alt="Smart Waste System — Vision globale" loading="lazy" />
+          <div class="gallery-overlay"><span class="gallery-overlay-text">Smart Waste System — Vision globale</span></div>
+        </div>
+
+        <div class="gallery-item fade-up delay-1" onclick="openLightbox('photo/GreenScore Admin Platform.png', 'GreenScore Admin Platform — Dashboard')">
+          <img src="photo/GreenScore Admin Platform.png" alt="GreenScore Admin Platform Dashboard" loading="lazy" />
+          <div class="gallery-overlay"><span class="gallery-overlay-text">Admin Platform — Dashboard</span></div>
+        </div>
+
+        <div class="gallery-item fade-up delay-2" onclick="openLightbox('photo/GreenScore  autentication system.png', 'GreenScore Desktop — Authentification QR Code')">
+          <img src="photo/GreenScore  autentication system.png" alt="GreenScore Desktop Authentication System" loading="lazy" />
+          <div class="gallery-overlay"><span class="gallery-overlay-text">Desktop — Authentification QR Code</span></div>
+        </div>
+
+        <div class="gallery-item fade-up delay-3" onclick="openLightbox('photo/montage du system.jpg', 'Architecture Hardware — Jetson Nano + ESP32')">
+          <img src="photo/montage du system.jpg" alt="Montage du système hardware" loading="lazy" />
+          <div class="gallery-overlay"><span class="gallery-overlay-text">Architecture Hardware — Jetson Nano + ESP32</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── Tech Stack ─── -->
+  <section id="stack">
+    <div class="container">
+      <div class="text-center">
+        <div class="section-tag fade-up">🛠️ Technologies</div>
+        <h2 class="section-title fade-up delay-1">Stack technique complète</h2>
+        <p class="section-subtitle fade-up delay-2">Un ensemble de technologies modernes couvrant frontend, backend, mobile, embarqué et intelligence artificielle.</p>
+      </div>
+
+      <div class="stack-categories">
+
+        <div class="stack-category fade-up">
+          <div class="stack-cat-header">
+            <div class="stack-cat-icon">📱</div>
+            <h3>Mobile</h3>
+          </div>
+          <div class="tech-list">
+            <span class="tech-pill">Flutter 3.8</span>
+            <span class="tech-pill">Dart</span>
+            <span class="tech-pill">Material Design 3</span>
+            <span class="tech-pill">HTTP</span>
+            <span class="tech-pill">SharedPreferences</span>
+            <span class="tech-pill">flutter_dotenv</span>
+            <span class="tech-pill">QR Code JWT</span>
+          </div>
+        </div>
+
+        <div class="stack-category fade-up delay-1">
+          <div class="stack-cat-header">
+            <div class="stack-cat-icon">🌐</div>
+            <h3>Frontend Admin</h3>
+          </div>
+          <div class="tech-list">
+            <span class="tech-pill">React 18</span>
+            <span class="tech-pill">Vite</span>
+            <span class="tech-pill">ESLint</span>
+            <span class="tech-pill">Oxc Compiler</span>
+            <span class="tech-pill">SWC</span>
+            <span class="tech-pill">JSX</span>
+          </div>
+        </div>
+
+        <div class="stack-category fade-up delay-2">
+          <div class="stack-cat-header">
+            <div class="stack-cat-icon">⚙️</div>
+            <h3>Backend</h3>
+          </div>
+          <div class="tech-list">
+            <span class="tech-pill">Node.js</span>
+            <span class="tech-pill">Express.js</span>
+            <span class="tech-pill">MongoDB</span>
+            <span class="tech-pill">Mongoose</span>
+            <span class="tech-pill">JWT</span>
+            <span class="tech-pill">Multer</span>
+            <span class="tech-pill">REST API</span>
+          </div>
+        </div>
+
+        <div class="stack-category fade-up">
+          <div class="stack-cat-header">
+            <div class="stack-cat-icon">⚡</div>
+            <h3>IoT Hardware</h3>
+          </div>
+          <div class="tech-list">
+            <span class="tech-pill">ESP32 DevKit</span>
+            <span class="tech-pill">Arduino C++</span>
+            <span class="tech-pill">HC-SR04</span>
+            <span class="tech-pill">SG90 Servo</span>
+            <span class="tech-pill">MQTT</span>
+            <span class="tech-pill">HiveMQ</span>
+            <span class="tech-pill">PubSubClient</span>
+          </div>
+        </div>
+
+        <div class="stack-category fade-up delay-1">
+          <div class="stack-cat-header">
+            <div class="stack-cat-icon">�</div>
+            <h3>IA & Vision (Jetson Nano)</h3>
+          </div>
+          <div class="tech-list">
+            <span class="tech-pill">NVIDIA Jetson Nano</span>
+            <span class="tech-pill">Python</span>
+            <span class="tech-pill">OpenCV</span>
+            <span class="tech-pill">Classification IA</span>
+            <span class="tech-pill">Lecture QR Code</span>
+            <span class="tech-pill">Computer Vision</span>
+            <span class="tech-pill">CUDA / GPU</span>
+          </div>
+        </div>
+
+        <div class="stack-category fade-up delay-2">
+          <div class="stack-cat-header">
+            <div class="stack-cat-icon">🔒</div>
+            <h3>Sécurité & Infra</h3>
+          </div>
+          <div class="tech-list">
+            <span class="tech-pill">JWT Auth</span>
+            <span class="tech-pill">Bearer Tokens</span>
+            <span class="tech-pill">HTTPS</span>
+            <span class="tech-pill">dotenv</span>
+            <span class="tech-pill">Input Validation</span>
+            <span class="tech-pill">WiFi 2.4GHz</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── GitHub Links ─── -->
+  <section id="github">
+    <div class="container">
+      <div class="text-center">
+        <div class="section-tag fade-up">🔗 Code Source</div>
+        <h2 class="section-title fade-up delay-1">Accéder aux repositories</h2>
+        <p class="section-subtitle fade-up delay-2">Tout le code source est disponible sur GitHub. Explorez chaque composant de l'écosystème GreenScore.</p>
+      </div>
+
+      <div class="github-grid">
+
+        <a href="https://github.com/MontassarTayachi/greenscore_app" target="_blank" rel="noopener noreferrer" class="github-card fade-up">
+          <div class="github-card-icon">📱</div>
+          <h4>greenscore_app</h4>
+          <p>Application mobile Flutter</p>
+          <span class="github-card-arrow">GitHub <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></span>
+        </a>
+
+        <a href="https://github.com/MontassarTayachi/GreenScore-Admin-Platform" target="_blank" rel="noopener noreferrer" class="github-card fade-up delay-1">
+          <div class="github-card-icon">🖥️</div>
+          <h4>GreenScore-Admin-Platform</h4>
+          <p>Dashboard d'administration React</p>
+          <span class="github-card-arrow">GitHub <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></span>
+        </a>
+
+        <a href="https://github.com/MontassarTayachi/greenscore_server" target="_blank" rel="noopener noreferrer" class="github-card fade-up delay-2">
+          <div class="github-card-icon">⚙️</div>
+          <h4>greenscore_server</h4>
+          <p>API backend Express + MongoDB</p>
+          <span class="github-card-arrow">GitHub <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></span>
+        </a>
+
+        <a href="https://github.com/MontassarTayachi/GreenScore-Desk" target="_blank" rel="noopener noreferrer" class="github-card fade-up delay-3">
+          <div class="github-card-icon">�</div>
+          <h4>GreenScore-Desk</h4>
+          <p>Vision IA sur NVIDIA Jetson Nano</p>
+          <span class="github-card-arrow">GitHub <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></span>
+        </a>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── Footer ─── -->
+  <footer>
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-logo">
+          <div class="nav-logo-icon" style="width:30px;height:30px;font-size:.9rem;">♻️</div>
+          GreenScore
+        </div>
+        <ul class="footer-links">
+          <li><a href="https://github.com/MontassarTayachi/greenscore_app" target="_blank" rel="noopener noreferrer">App Mobile</a></li>
+          <li><a href="https://github.com/MontassarTayachi/GreenScore-Admin-Platform" target="_blank" rel="noopener noreferrer">Admin</a></li>
+          <li><a href="https://github.com/MontassarTayachi/greenscore_server" target="_blank" rel="noopener noreferrer">Server</a></li>
+          <li><a href="https://github.com/MontassarTayachi/GreenScore-Desk" target="_blank" rel="noopener noreferrer">Desk</a></li>
+          <li><a href="mailto:montassartayachi2002@gmail.com">Contact</a></li>
+        </ul>
+        <div class="footer-copy">Built by Montassar Tayachi · 2024</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ─── Lightbox ─── -->
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+    <img id="lightbox-img" src="" alt="" onclick="event.stopPropagation()" />
+  </div>
+
+  <script>
+    // ─── Intersection Observer for fade-up ───
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+    // ─── Lightbox ───
+    function openLightbox(src, alt) {
+      const lb = document.getElementById('lightbox');
+      const img = document.getElementById('lightbox-img');
+      img.src = src;
+      img.alt = alt;
+      lb.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeLightbox();
+    });
+
+    // ─── Active nav link on scroll ───
+    const sections = document.querySelectorAll('section[id]');
+    const navLinks = document.querySelectorAll('.nav-links a');
+
+    const navObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          navLinks.forEach(link => {
+            link.style.color = link.getAttribute('href') === '#' + entry.target.id
+              ? 'var(--green-400)' : '';
+          });
+        }
+      });
+    }, { threshold: 0.4 });
+
+    sections.forEach(s => navObserver.observe(s));
+  </script>
+</body>
+</html>
